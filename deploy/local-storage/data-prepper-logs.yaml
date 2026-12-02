@@ -18,6 +18,7 @@ a2at-logs:
                 "properties": {
                   "traceId": {"type": "keyword"},
                   "spanId": {"type": "keyword"},
+                  "eventName": {"type": "keyword"},
                   "event_name": {"type": "keyword"},
                   "body": {"type": "text"},
                   "attributes": {"type": "flat_object"},

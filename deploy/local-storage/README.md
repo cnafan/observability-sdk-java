@@ -91,3 +91,5 @@ docker compose down
 ```
 
 `docker compose down` retains volumes. Use `docker compose down -v` only when the local stored data may be removed.
+
+日志采集使用 Data Prepper 2.17.0，将 OTLP LogRecord 的标准 EventName 保存为 OpenSearch 文档的 `eventName` 字段；旧数据仍可能只包含 `attributes.event.name`。升级采集组件后再移除 SDK 的重复属性，避免新日志丢失事件名。

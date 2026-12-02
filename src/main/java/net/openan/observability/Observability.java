@@ -179,7 +179,7 @@ public final class Observability {
                 .setContext(context == null ? Context.current() : context);
             if (eventName != null && !eventName.isBlank()) {
                 String cleanedEventName = AttributesConverter.clean(eventName);
-                record.setEventName(cleanedEventName).setAttribute("event.name", cleanedEventName);
+                record.setEventName(cleanedEventName);
             }
             if (timestamp != null) record.setTimestamp(timestamp);
             record.emit();
@@ -191,8 +191,7 @@ public final class Observability {
             Definitions.Signal definition = Definitions.MESSAGE_LOG.equals(name)
                 ? AttributesConverter.selectSignal(attributes, Definitions.LOGS) : Definitions.namedLog(name);
             if (definition == null) throw new IllegalArgumentException();
-            Attributes attrs = AttributesConverter.convertSignal(attributes, 'L', definition, true).toBuilder()
-                .put("event.name", AttributesConverter.clean(name)).build();
+            Attributes attrs = AttributesConverter.convertSignal(attributes, 'L', definition, true);
             logger.logRecordBuilder().setEventName(name).setSeverity(Severity.valueOf(severity.name()))
                 .setBody(Definitions.MESSAGE_LOG.equals(name) ? AttributesConverter.cleanPayload(body) : AttributesConverter.clean(body))
                 .setAllAttributes(attrs).setContext(context).emit();

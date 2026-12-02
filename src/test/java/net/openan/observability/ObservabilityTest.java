@@ -63,7 +63,7 @@ class ObservabilityTest {
         assertEquals("task-t", data.getAttributes().get(AttributeKey.stringKey(Definitions.PREFIX + "extension.name")));
         var log = logs.getFinishedLogRecordItems().get(0);
         assertEquals("message", log.getEventName());
-        assertEquals("message", log.getAttributes().get(AttributeKey.stringKey("event.name")));
+        assertNull(log.getAttributes().get(AttributeKey.stringKey("event.name")));
         assertEquals(data.getTraceId(), log.getSpanContext().getTraceId());
         assertEquals(data.getSpanId(), log.getSpanContext().getSpanId());
         assertFalse(log.getBody().asString().contains("abc"));

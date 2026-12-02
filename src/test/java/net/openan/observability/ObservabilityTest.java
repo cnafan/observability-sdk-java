@@ -171,6 +171,22 @@ class ObservabilityTest {
         assertEquals("x", AttributesConverter.convert(Map.of("task.object", "x"), 'M', Set.of("task.object"))
             .get(AttributeKey.stringKey(Definitions.PREFIX + "task.object")));
     }
+    @Test void a2aPayloadsRetainLongContentAndStillRedactCredentials() {
+        String payload = "prefix " + "x".repeat(3000) + " token=private-value";
+        try (var span = observe.trace("SendMessage", SignalKind.CLIENT, Map.of("request", payload))) {
+            observe.log("message", LogSeverity.INFO, payload, Map.of("extension.name", "task-t", "task.type", "diagnosis"), span);
+        }
+        String actual = spans.getFinishedSpanItems().get(0).getAttributes()
+            .get(AttributeKey.stringKey(Definitions.A2A_PREFIX + "request"));
+        assertTrue(actual.length() > 3000);
+        assertFalse(actual.contains("private-value"));
+        String body = logs.getFinishedLogRecordItems().get(0).getBody().asString();
+        assertTrue(body.length() > 3000);
+        assertFalse(body.contains("private-value"));
+        assertEquals(16384, AttributesConverter.cleanPayload("x".repeat(20000)).length());
+        assertEquals("{\"token\":\"[REDACTED]\",\"message\":\"ok\"}",
+            AttributesConverter.cleanPayload("{\"token\":\"private-value\",\"message\":\"ok\"}"));
+    }
     @Test void acceptsCustomValuesForNonExtensionAttributes() {
         var metrics = AttributesConverter.convert(Map.of(
             "negotiation.result", "counter-offer", "workflow.status", "paused",

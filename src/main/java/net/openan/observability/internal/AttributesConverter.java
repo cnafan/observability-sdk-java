@@ -34,10 +34,17 @@ public final class AttributesConverter {
     private static final Pattern QUOTED_CREDENTIAL = Pattern.compile("(?i)((?:token|password|passwd|secret|api[_-]?key|authorization)[\"']?\\s*[:=]\\s*)(\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*')");
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\\\"']+", Pattern.CASE_INSENSITIVE);
     public static String clean(String value) {
-        String masked = QUOTED_CREDENTIAL.matcher(value).replaceAll("$1[REDACTED]");
+        return clean(value, 2048, false);
+    }
+    /** Redacts A2A message payloads while retaining enough room for structured content. */
+    public static String cleanPayload(String value) {
+        return clean(value, 16384, true);
+    }
+    private static String clean(String value, int limit, boolean preserveQuotes) {
+        String masked = QUOTED_CREDENTIAL.matcher(value).replaceAll(preserveQuotes ? "$1\"[REDACTED]\"" : "$1[REDACTED]");
         masked = CREDENTIAL.matcher(masked).replaceAll("$1$2[REDACTED]");
         masked = URL.matcher(masked).replaceAll(match -> java.util.regex.Matcher.quoteReplacement(cleanUrl(match.group())));
-        return masked.length() <= 2048 ? masked : masked.substring(0, 2048);
+        return masked.length() <= limit ? masked : masked.substring(0, limit);
     }
     private static String cleanUrl(String value) {
         try {
@@ -84,7 +91,7 @@ public final class AttributesConverter {
                 }
                 if (key.equals("gen_ai.system") && !s.equals("a2a")) throw new IllegalArgumentException();
                 if (key.equals("operation.name") && s.isBlank()) throw new IllegalArgumentException();
-                output.put(definition.name(), clean(s));
+                output.put(definition.name(), key.equals("request") || key.equals("response") ? cleanPayload(s) : clean(s));
             }
         }
         return output.build();

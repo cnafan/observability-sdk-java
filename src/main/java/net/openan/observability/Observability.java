@@ -194,7 +194,8 @@ public final class Observability {
             Attributes attrs = AttributesConverter.convertSignal(attributes, 'L', definition, true).toBuilder()
                 .put("event.name", AttributesConverter.clean(name)).build();
             logger.logRecordBuilder().setEventName(name).setSeverity(Severity.valueOf(severity.name()))
-                .setBody(AttributesConverter.clean(body)).setAllAttributes(attrs).setContext(context).emit();
+                .setBody(Definitions.MESSAGE_LOG.equals(name) ? AttributesConverter.cleanPayload(body) : AttributesConverter.clean(body))
+                .setAllAttributes(attrs).setContext(context).emit();
         } catch (RuntimeException e) { DIAGNOSTICS.warning("Observation log rejected"); }
     }
 }
